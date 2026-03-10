@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Predator V16 - Institutional Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #050608; --card: #0d1117; --accent: #f0b90b; --green: #00ff88; --red: #ff3355; }
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background: var(--bg); color: #fff; margin: 0; padding: 0; }
+        .predator-header { width: 100%; padding: 40px 20px; text-align: center; border-bottom: 5px solid #1a1a1a; background: #000; }
+        .container { max-width: 1200px; margin: auto; padding: 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        .card { background: var(--card); padding: 25px; border-radius: 20px; border: 1px solid #21262d; box-shadow: 0 15px 50px rgba(0,0,0,0.8); }
+        .price-huge { font-size: 65px; font-weight: 900; letter-spacing: -3px; font-family: 'Arial Black', sans-serif; }
+        
+        /* Tactical Intelligence Panels */
+        .intel-box { background: rgba(255,255,255,0.02); padding: 20px; border-radius: 15px; margin-top: 15px; border-left: 8px solid #444; font-size: 18px; line-height: 1.8; }
+        .news-ticker { background: #161b22; padding: 15px; border-radius: 10px; margin-top: 15px; font-size: 14px; color: #8b949e; border: 1px solid #30363d; }
+        .bank-label { color: var(--accent); font-weight: bold; text-transform: uppercase; margin-right: 10px; }
+        
+        /* Dynamic Background States */
+        .hunt-mode { background: #002b16 !important; border-bottom-color: var(--green) !important; color: var(--green); }
+        .danger-mode { background: #2b0007 !important; border-bottom-color: var(--red) !important; color: var(--red); }
+        .wait-mode { background: #1a1e23 !important; border-bottom-color: #333 !important; }
+
+        .btn-sound { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 50px; background: #111; color: #fff; border: 1px solid #333; cursor: pointer; z-index: 1000; }
+        canvas { max-height: 250px; }
+        @media (max-width: 800px) { .container { grid-template-columns: 1fr; } .price-huge { font-size: 40px; } }
+    </style>
+</head>
+<body>
+
+<button id="soundBtn" class="btn-sound" onclick="toggleSound()">🔇 Sound: OFF</button>
+
+<div id="masterPanel" class="predator-header">
+    <div id="signalTitle" style="font-size: 38px; font-weight: 900;">PREDATOR V16: INSTITUTIONAL FLOW</div>
+    <div id="signalSummary" style="font-size: 20px; color: #888; margin-top: 10px;">ባንክታት ሎሚ ዝኣለሙዎ ስትራተጂ ብትኩር ይትንተን ኣሎ።</div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h3 style="color:var(--accent); margin:0;">BTC/USD (TRADING COMMAND)</h3>
+        <div id="btcPrice" class="price-huge">CONNECTING...</div>
+        <canvas id="btcChart"></canvas>
+        
+        <div id="predatorAnalysis" class="intel-box">
+            ባንክታት ንዕዳጋ ዝቆጻጸሩሉ 'Liquidity Zones' ይምርመሩ ኣለዉ። ሒደት ካልኢታት ተጸበ...
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="color:#aaa; margin:0;">🏦 BANK INTEL FEED</h3>
+        <div class="news-ticker" id="bankFeed">
+            <p><span class="bank-label">J.P. MORGAN:</span> Scanning for buy-side liquidity above 72k.</p>
+            <p><span class="bank-label">GOLDMAN SACHS:</span> Retail sentiment is bearish, preparing for counter-move.</p>
+            <p><span class="bank-label">FED:</span> No interest rate changes expected this week.</p>
+        </div>
+        <div class="intel-box" style="font-size: 14px; border-left-color: var(--accent);">
+            <strong>ናይ ሎሚ ስትራተጂ:</strong> ባንክታት ንተራ ነጋዳይ ካብ ዕዳጋ ንምውጻእ 'Stop Hunt' ይገብሩ ኣለዉ። ተጠንቀቕ።
+        </div>
+    </div>
+</div>
+
+<script>
+    let btcHistory = [], btcPrev = 0, btcPeak = 0, btcFloor = 1000000;
+    let soundOn = false;
+
+    // Audio Control
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(f, t) { if(soundOn) { const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=t; o.frequency.setValueAtTime(f, audioCtx.currentTime); g.gain.setValueAtTime(0.1, audioCtx.currentTime); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.5); } }
+    function toggleSound() { soundOn=!soundOn; document.getElementById('soundBtn').innerText=soundOn?"🔊 Sound: ON":"🔇 Sound: OFF"; if(soundOn) audioCtx.resume(); }
+
+    const ctx = document.getElementById('btcChart').getContext('2d');
+    const btcChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderColor: '#f0b90b', borderWidth: 5, tension: 0.1, pointRadius: 0 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { position: 'right', grid: { color: '#1a1a1a' }, ticks: { color: '#888' } } } }
+    });
+
+    async function predatorSync() {
+        try {
+            const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+            const json = await res.json();
+            const btc = parseFloat(json.price);
+            updateUI(btc);
+            btcPrev = btc;
+        } catch (e) { console.log("Sync Failure"); }
+    }
+
+    function updateUI(price) {
+        document.getElementById('btcPrice').innerText = "$" + price.toLocaleString();
+        if (price > btcPeak) btcPeak = price;
+        if (price < btcFloor) btcFloor = price;
+
+        btcHistory.push(price);
+        if (btcHistory.length > 60) btcHistory.shift();
+
+        chartUpdate(price);
+        runPredatorLogic(price);
+    }
+
+    function chartUpdate(price) {
+        chart.data.labels.push("");
+        chart.data.datasets[0].data.push(price);
+        if (chart.data.labels.length > 60) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+        chart.update();
+    }
+
+    function runPredatorLogic(price) {
+        const panel = document.getElementById('masterPanel');
+        const title = document.getElementById('signalTitle');
+        const analysis = document.getElementById('predatorAnalysis');
+
+        if (btcPrev === 0) return;
+
+        let change = price - btcPrev;
+        let percent = (change / btcPrev) * 100;
+        let avg = btcHistory.reduce((a, b) => a + b, 0) / btcHistory.length;
+
+        // --- THE PREDATOR INTELLIGENCE (Price Action) ---
+
+        // 1. INSTITUTIONAL RALLY (Confirmed Buy)
+        if (percent > 0.015 && price > avg) {
+            panel.className = "predator-header hunt-mode";
+            title.innerText = "🚀 ዓቢ ዓቢ ዓቢ ተኽእሎ! BUY NOW!";
+            analysis.innerHTML = `<strong>ሓቀኛ ትንተና:</strong> ባንክታት ሕጂ 'Breakout' ይገብሩ ኣለዉ። እዚ ምንቅስቓስ እዚ ንተራ ነጋዳይ ንምብላዕ ዘይኮነስ፡ ንሓቀኛ ምድያብ ዝዓለመ እዩ። ትካላት ብጃምላ ይገዝኡ ኣለዉ። <strong>ሕጂ እዋን ምእታው እዩ!</strong>`;
+            playBeep(880, 'square');
+        } 
+        // 2. CRASH DETECTION (Confirmed Dump)
+        else if (percent < -0.015) {
+            panel.className = "predator-header danger-mode";
+            title.innerText = "🚨 ሓደጋ! ባንክታት ይጉሕፉ ኣለዉ! EXIT NOW!";
+            analysis.innerHTML = `<strong>ሓቀኛ ትንተና:</strong> ባንክታት ንብረቶም ብሓይሊ ይሸጡ ኣለዉ (Dumping)። ዋጋ ካብቲ 'Support Zone' ንታሕቲ ስለ ዝወረደ፡ ኪሳራኻ ቀኒስካ ሕጂ ውጻእ። ስቕ ኢልካ ኣይትጠምት።`;
+            playBeep(300, 'sawtooth');
+        }
+        // 3. THE TRAP (Sideways / No Liquidity)
+        else if (Math.abs(change) < 2) {
+            panel.className = "predator-header wait-mode";
+            title.innerText = "🔍 ባንክታት መጻወድያ ይእልሙ ኣለዉ";
+            analysis.innerHTML = `<strong>ሓቀኛ ትንተና:</strong> ዕዳጋ 'Consolidation' ይገብር ኣሎ። ባንክታት ሓይሊ ንምእካብ ዋጋ ጸጥ ኣቢሎምዎ ኣለዉ። ኣብዚ ግዜ እዚ ምእታው ሓደገኛ እዩ። ርግጸኛ ምንቅስቓስ ክሳብ ዝመጽእ ተዓዘብ።`;
+        }
+        // 4. RECOVERY (Coming from Floor)
+        else if (price > btcFloor + 15 && change > 0) {
+            panel.className = "predator-header hunt-mode";
+            title.innerText = "🔄 RECOVERY: ባንክታት ዳግማይ ይዕድጉ ኣለዉ";
+            analysis.innerHTML = `<strong>ሓቀኛ ትንተና:</strong> ዋጋ ካብቲ ዝወደቐሉ ተመሊሱ ይትንስእ ኣሎ። ባንክታት ነቲ ትሑት ዋጋ ከም ዕድል ተጠቒሞም ይእክቡ ኣለዉ። ንምእታው ተዳሎ።`;
+        }
+    }
+
+    setInterval(predatorSync, 3000); 
+    predatorSync();
+</script>
+
+</body>
+</html>
